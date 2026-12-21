@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APEX 赛车工坊 · 3D 打印遥控赛车</title><link rel="stylesheet" href="look.css"><link rel="icon" href="data:,"></head>
+<body><header><div class="wrap bar"><button class="brand" onclick="home()" aria-label="返回首页"><svg width="42" height="32" viewBox="0 0 48 34"><path fill="#ff5d1b" d="M0 31 19 3h10L10 31zm15 0L34 3h4l10 28H37l-4-13-9 13Z"/></svg><b>APEX</b><strong>赛车工坊</strong></button><nav><button onclick="home()" class="active">学习课程</button><button onclick="library()">资料库</button><button onclick="notes()">学习笔记</button></nav><button class="progress" onclick="plan()"><i></i><span></span></button></div></header>
+<section class="hero"><div class="wrap intro"><div class="copy"><div class="eyebrow"><i></i><span id="weekname">第一周 · 机械与结构设计</span></div><h1>3D 打印遥控赛车</h1><p id="lead"></p><div class="facts"></div><div class="actions"><button class="main" id="start" onclick="go(day)"></button><button class="ghost" onclick="plan()" id="overview"></button></div></div>
+<div class="machine"><img id="angle" src="car.webp" alt="自制后驱遥控赛车的底盘、悬架和动力总成"><img id="above" src="top.webp" alt="底盘俯视结构" hidden><div id="pins"></div></div>
+<div class="camera"><button onclick="cam(0)" class="chosen">轴测图</button><button onclick="cam(1)">俯视图</button></div>
+</div></section>
+<main class="wrap" id="learn"><aside><div class="sidetop"><h2>课程目录</h2><span id="nDone"></span></div><div class="switch"><button onclick="go(0)">第一周 · 机械</button><button onclick="go(7)">第二周 · 电控</button></div><div id="list"></div></aside><article id="lesson"></article></main>
+<footer><div class="wrap">APEX 赛车工坊　/　教学模型仅用于原理演示，实际尺寸以选用的零件为准。<span id="status">进度与笔记保存在此浏览器</span></div></footer>
+<dialog><div class="modalTop"><h2 id="modalTitle"></h2><button aria-label="关闭" onclick="modal.close()">×</button></div><div id="inside"></div></dialog><button id="mark" hidden>划线并记笔记</button>
+<script src="course.js"></script><script src="labs.js"></script><script src="app.js"></script></body></html>
