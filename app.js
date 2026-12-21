@@ -12,27 +12,36 @@ function part(i){let p=pts[i];show(p[0],'<p>'+p[6]+'</p><br><button class="main"
 function home(){window.scrollTo(0,0)}
 function go(n,initial=false){modal.close();pause();day=n;save();const d=days[n],wk=n>6?1:0,count=days.slice(wk*7,wk*7+7).filter((_,i)=>db.done[i+wk*7]).length
 $('#weekname').textContent=wk?'第二周 · 电控与调试':'第一周 · 机械与结构设计'
-$('#lead').textContent=wk?'从电源、信号与驱动接线开始，逐步完成舵机调节、电调校准和封闭场地低速试车。':'用 7 天学会底盘布局、转向、悬架和传动设计，完成第一套可供 3D 打印试装的赛车底盘方案。'
-$('.facts').innerHTML=[['cal','7 天课程'],['time',wk?'每天 1.5 小时':'每天 2.5–3 小时'],['cube',wk?'实车联调':'7 个动手练习']].map(([k,v])=>'<span>'+ic(k,17)+v+'</span>').join('')
+$('#lead').textContent=wk?'从电源、信号与驱动接线开始，逐步完成舵机调节、电调校准和封闭场地低速试车。':'从认清一个轮子如何转动开始，逐步画出底盘、转向、悬架和后桥，学会为自己的赛车配重。'
+$('.facts').innerHTML=[['cal','7 天课程'],['time',wk?'每天 1.5 小时':'每天 2.5–3 小时'],['cube',wk?'实车联调':'9 段讲解视频']].map(([k,v])=>'<span>'+ic(k,17)+v+'</span>').join('')
 $('#start').innerHTML=ic('play',17)+(count||n?'继续学习':'开始学习');$('#overview').innerHTML=ic('book')+'课程概览'
 $('.progress span').innerHTML='本周进度 <b>'+count+' / 7</b>';$('.progress').setAttribute('aria-label','本周完成 '+count+' 天，查看课程概览');$('.progress i').style.setProperty('--p',count/7*100+'%')
 $('#nDone').textContent=count+' / 7 已完成'
 all('.switch button').forEach((e,i)=>e.classList.toggle('on',i==wk))
 $('#list').innerHTML=days.map((a,i)=>Math.floor(i/7)!=wk?'':'<button class="row '+(db.done[i]?'done ':'')+(i==n?'sel':'')+'" onclick="go('+i+')"><b>'+pad(i+1)+'</b><span>'+a.short+'</span><i>'+(db.done[i]?'✓':i==n?'▶':'')+'</i></button>').join('')
 let row=$('.sel');$('#list').scrollLeft=row.offsetLeft-$('#list').offsetLeft-8
-$('#lesson').innerHTML=`<div class="meta"><b>DAY ${pad(n+1)}</b>${ic('time',16)} ${d.time.reduce((a,b)=>a+b,0)} 分钟<button class="tool" onclick="notes(day)">${ic('note')} 记笔记</button></div><h2>${d.title}</h2><p class="deck">${d.desc}</p><div id="lab"></div>
+$('#lesson').innerHTML=`<div class="meta"><b>DAY ${pad(n+1)}</b>${ic('time',16)} ${d.time.reduce((a,b)=>a+b,0)} 分钟<button class="tool" onclick="notes(day)">${ic('note')} 记笔记</button></div><h2>${d.title}</h2><p class="deck">${d.desc}</p>${wk?'<div id="lab"></div>':''}
 <div class="timing">${['原理与选读','观察与读图','动手实践','记录复盘'].map((v,i)=>v+' '+d.time[i]+' 分').join('<i>/</i>')}</div>
-<div class="text">${d.sections.map(([t,...ps],i)=>'<h3>'+t+'</h3>'+ps.map((p,j)=>'<p data-p="'+i+'-'+j+'">'+p+'</p>').join('')).join('')}</div>
+${wk? `<div class="text">${d.sections.map(([t,...ps],i)=>'<h3>'+t+'</h3>'+ps.map((p,j)=>'<p data-p="'+i+'-'+j+'">'+p+'</p>').join('')).join('')}</div>`:renderGuide(n,d)}
 <section class="box"><h3>动手实践 · ${d.out}</h3><ol>${d.steps.map(p=>'<li>'+p+'</li>').join('')}</ol><h4>完成前核对</h4>${d.check.map((p,i)=>'<label><input type="checkbox" '+(db.tasks[n+'-'+i]?'checked':'')+' onchange="db.tasks[day+\'-'+i+'\']=this.checked;save()">'+p+'</label>').join('')}</section>
 <h3 class="chapter">本课参考资料</h3><small>按需选读相关章节，部分课程需要登录或等待开课。</small>${d.refs.map(source).join('')}
 <div class="end"><button class="sub" onclick="notes(day)">${ic('note')} 记录设计思路</button><button class="main" id="finish" onclick="finish()"></button></div>${n<13?'<button class="sub" onclick="go('+(n+1)+')">下一课 · '+days[n+1].short+'</button>':''}`
-$('#finish').textContent=db.done[n]?'已完成 · 撤销标记':'标记本课完成';highlights();lab();if(!initial)$('#learn').scrollIntoView({behavior:'instant'})
+$('#finish').textContent=db.done[n]?'已完成 · 撤销标记':'标记本课完成';highlights();lab();massTool();if(!initial)$('#learn').scrollIntoView({behavior:'instant'})
 }
-function finish(){const y=scrollY;db.done[day]=!db.done[day];go(day,true);scrollTo({top:y,behavior:'instant'})}
+function finish(){
+db.done[day]=!db.done[day];save()
+let count=all('#list .row').filter((e,i)=>db.done[i+(day>=7?7:0)]).length
+$('.sel').classList.toggle('done',db.done[day]);$('.sel i').textContent=db.done[day]?'✓':'▶'
+$('#finish').textContent=db.done[day]?'已完成 · 撤销标记':'标记本课完成'
+$('#nDone').textContent=count+' / 7 已完成';$('.progress span b').textContent=count+' / 7';$('.progress i').style.setProperty('--p',count/7*100+'%')
+$('.progress').setAttribute('aria-label','本周完成 '+count+' 天，查看课程概览')
+}
 function plan(){show('两周学习计划','<p>第一周用 19.5 小时做出底盘初版，第二周用 10.5 小时学习电控与调试。时间按主动学习计算，另留打印、采购与返工时间。</p><p class="muted">建议准备 SolidWorks 或同类参数化 CAD、卡尺、切片软件和 FDM 打印机。暂时没有实物时，把验证项留在清单中。点击课名即可进入。</p>'+days.map((d,i)=>(i%7==0?'<h3 class="chapter">'+(i?'第二周 · 电控与调试':'第一周 · 机械与结构设计')+'</h3>':'')+'<div class="entry"><button onclick="go('+i+')">DAY '+pad(i+1)+'　'+d.short+(db.done[i]?' ✓':'')+'</button><p>'+d.out+'　·　'+d.time.reduce((a,b)=>a+b)+' 分钟</p></div>').join(''))}
 function source(i){let [c,t,b,p,url]=refs[i];return '<a class="resource" target="_blank" rel="noopener" href="'+url+'"><small>'+c+'　/　'+b+'</small><strong>'+t+ic('link',16)+'</strong><p>'+p+'</p></a>'}
 function library(c='全部'){show('资料库','<p class="muted">优先读每项下方指定的章节。课程可能需要登录，转载或修改项目文件前请核对原作者许可。</p><div class="filter">'+['全部',...new Set(refs.map(r=>r[0]))].map(t=>'<button class="'+(c==t?'on':'')+'" onclick="library(\''+t+'\')">'+t+'</button>').join('')+'</div>'+refs.map((r,i)=>c=='全部'||r[0]==c?source(i):'').join(''))}
-function download(text,name){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function download(text,name){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();let box=document.getElementById('exportCopy')
+if(box&&/\.(csv|dxf)$/i.test(name)){box.hidden=false;box.querySelector('summary').textContent='已生成 '+name+' · 未自动下载时，展开复制文件内容';box.querySelector('textarea').value=text}
+setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 function notes(n=day){show('学习笔记','<p class="muted">在原理讲解中选中一段文字即可划线。笔记与进度自动保存在当前浏览器，建议定期导出。</p><div class="filter"><button onclick="backup()">导出学习记录</button><button onclick="handoff()">下载交接表 CSV</button></div><div class="filter">'+days.map((_,i)=>'<button class="'+(i===n?'on':'')+'" onclick="notes('+i+')">'+pad(i+1)+(db.notes[i]||db.quotes.some(q=>q.day==i)?' ·':'')+'</button>').join('')+'</div><div class="entry"><b>'+days[n].short+'</b>'+db.quotes.map((q,i)=>q.day==n?'<p><mark>'+esc(q.str)+'</mark>　<button onclick="db.quotes.splice('+i+',1);save();highlights();notes('+n+')">移除划线</button></p>':'').join('')+'<textarea aria-label="学习笔记" placeholder="记下尺寸、改动原因、验证结果或想继续追问的问题…" oninput="db.notes['+n+']=this.value;save()">'+esc(db.notes[n]||'')+'</textarea><button onclick="go('+n+')">查看本课</button></div>')}
 function backup(){download(days.map((d,i)=>'## Day '+(i+1)+' '+d.short+(db.done[i]?'（完成）':'')+'\n'+d.check.map((v,j)=>'- ['+(db.tasks[i+'-'+j]?'x':' ')+'] '+v).join('\n')+'\n'+db.quotes.filter(q=>q.day==i).map(q=>'> '+q.str).join('\n')+'\n'+(db.notes[i]||'')).join('\n\n')+'\n\n九状态（行：下垂、中位、压缩。列：左、中、右）\n'+db.grid.map((s,i)=>['未查','通过','干涉'][s]+(i%3===2?'\n':'　')).join(''),'APEX-notes.md')}
 function handoff(){download('\ufeff部件,类型,数量,测量项目,实测值及单位,尺寸来源,版本,试装状态,备注\n'+['轮胎及轮圈,外购,4,直径/胎宽/偏距','轴承,外购,,内径/外径/宽度','前转向节,打印,2,轴承座/主销/外球头','摆臂,打印,,孔距/销径/下支点','底板,打印,,轴距/轮距/厚度/离地间隙','舵机,外购,1,孔距/输出轴/电压/扫掠范围','电机,外购,1,轴径/安装孔/中心距','电池,外购,1,包络/串数/插头/抽出路径','电调,外购,1,包络/散热/BEC','接收机,外购,1,包络/天线','差速及半轴,外购,,轴长/偏角/插入深度'].map(x=>x+',,,,待核对,').join('\n'),'APEX-interface.csv')}

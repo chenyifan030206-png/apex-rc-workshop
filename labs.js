@@ -16,7 +16,7 @@ else b.hidden=true;draw()}
 function grid(){let count=db.grid.filter(x=>x==1).length;$('.diagram').innerHTML='<div class="grid9"><b>'+count+'/9 通过</b><span>左极限</span><span>直行</span><span>右极限</span>'+db.grid.map((s,i)=>(i%3==0?'<b>'+['下垂','中位','压缩'][i/3]+'</b>':'')+'<button class="s'+s+'" onclick="db.grid['+i+']='+(s+1)%3+';grid();save()">'+['未查','通过','干涉'][s]+'</button>').join('')+'</div>'}
 function coupon(){download('// APEX | mm | first hole by chamfer\nd = '+v[0]+';\n$fn=128;\ndifference(){\n linear_extrude(5) polygon([[0,4],[4,0],[80,0],[80,22],[0,22]]);\n for(i=[0:4]) translate([10+15*i,11,-1]) cylinder(h=7,d=d+0.10*i);\n}\n','APEX-coupon.scad')}
 function pause(){cancelAnimationFrame(timer);timer=0;if(document.getElementById('play'))$('#play').innerHTML=ic('play',15)+'演示'}
-function play(){if(timer){pause();return}$('#play').innerHTML=ic('pause',16)+'暂停';let t0=performance.now(),last=-50,init=phase,idx=day==1?2:0,[,min,max,,,step=1]=ranges[day][idx],offset=Math.asin(2*(v[idx]-min)/(max-min)-1)
+function play(){all('.movie video').forEach(el=>el.pause());if(timer){pause();return}$('#play').innerHTML=ic('pause',16)+'暂停';let t0=performance.now(),last=-50,init=phase,idx=day==1?2:0,[,min,max,,,step=1]=ranges[day][idx],offset=Math.asin(2*(v[idx]-min)/(max-min)-1)
 function tick(t){if(t-last>32){last=t;if(day==4)phase=init+(t-t0)*.06*v[2]/9000;else v[idx]=Math.round(((1+Math.sin(offset+(t-t0)/1400))*(max-min)/2+min)/step)*step;draw()}timer=requestAnimationFrame(tick)}timer=requestAnimationFrame(tick)}
 const ink='#303947',metal='#929faf',hot='#e45313',light='#dce2e9',blue='#276586',white='#fff',pi=Math.PI
 const line=(x,y,X,Y,c=ink,w=2,d='')=>`<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${d}"/>`,
@@ -30,17 +30,17 @@ fmt=(n,p=1)=>Number(n).toFixed(p)
 function draw(){v.forEach((val,i)=>{$('#o'+i).textContent=(day===5?fmt(val,2):val)+' '+ranges[day][i][4];$('#r'+i).value=val})
 let [A,B,C]=v,s=''
 if(day==0){
-let x=327-A*.75,y=327+A*.75,h=B*.55
-s=rect(x-18,113,y-x+36,114,light,15,metal)+rect(201,120,237,100,'#e5ebf1',10,metal)
+let x=327-A*.59,y=327+A*.59,h=B*.59
+s=rect(x-18,113,y-x+36,114,light,15,metal)+rect(222,120,210,100,'#e5ebf1',10,metal)
 for(let k of [x,y]){
- s+=line(k,58,k,291,metal,1,'5 5')
+ s+=line(k,34,k,314,metal,1,'5 5')
  for(let z of [-1,1]){let Y=170+z*h
  for(let f of [-1,1])s+=line(k+f*36,170+z*24,k,Y,ink,6)
- s+=wheel(k,Y,0,C*1.07,81)+line(k-10,Y,k+10,Y,white,1.2)+line(k,Y-9,k,Y+9,white,1.2)}
+ s+=wheel(k,Y,0,C*1.18,75.52)+line(k-10,Y,k+10,Y,white,1.2)+line(k,Y-9,k,Y+9,white,1.2)}
  s+=rect(k-19,139,38,62,ink)+rect(k-13,145,26,50,'#647184')
 }
-s+=rect(222,178,y-315,36,ink)+txt((y+129)/2,202,'电池',white)+rect(224,126,65,34,blue)+txt(256,149,'舵机',white)+rect(y-88,129,50,73,hot,9)+rotate(y-63,165,-90,txt(0,6,'电机',white))
-s+=line(45,170,606,170,metal,1.3,'9 6')+txt(59,158,'车头')+dim(x,33,y-x,'轴距 L  '+A+' mm')+dim(621,170+h,2*h,'轮距 T  '+B+' mm',-90)+line(y+47,170+h,626,170+h,metal,1)+line(y+47,170-h,626,170-h,metal,1)+txt(330,334,'外宽 '+(B+C)+' mm　·　两轮内侧净宽 '+(B-C)+' mm')
+s+=rect(233,178,y-300,36,ink)+txt((233+y-67)/2,202,'电池',white)+rect(234,126,64,34,blue)+txt(266,149,'舵机',white)+rect(y-65,129,42,73,hot,9)+rotate(y-44,165,-90,txt(0,6,'电机',white))
+s+=line(45,170,606,170,metal,1.3,'9 6')+txt(59,158,'车头')+dim(x,27,y-x,'轴距 L  '+A+' mm')+dim(621,170+h,2*h,'轮距 T  '+B+' mm',-90)+line(y+47,170+h,626,170+h,metal,1)+line(y+47,170-h,626,170-h,metal,1)+txt(330,345,'外宽 '+(B+C)+' mm　·　两轮内侧净宽 '+(B-C)+' mm')
 }
 if(day==1){
 let x=110,y=x+B*7,z=y+C*7,rb=A*(1+C/B),ra=A*C/B

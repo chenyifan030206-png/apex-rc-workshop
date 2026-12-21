@@ -18,9 +18,10 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Validate and package course
         run: |
-          for file in app.js course.js labs.js; do node --check "$file"; done
+          for file in *.js; do node --check "$file"; done
           mkdir _site
-          cp index.html look.css app.js course.js labs.js car.webp top.webp apex-5mm.stl _site/
+          cp index.html look.css app.js course.js labs.js guide.js atlas.js captions.js car.webp top.webp apex-5mm.stl _site/
+          cp -R media _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
