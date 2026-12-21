@@ -25,7 +25,7 @@ ${wk? `<div class="text">${d.sections.map(([t,...ps],i)=>'<h3>'+t+'</h3>'+ps.map
 <section class="box"><h3>动手实践 · ${d.out}</h3><ol>${d.steps.map(p=>'<li>'+p+'</li>').join('')}</ol><h4>完成前核对</h4>${d.check.map((p,i)=>'<label><input type="checkbox" '+(db.tasks[n+'-'+i]?'checked':'')+' onchange="db.tasks[day+\'-'+i+'\']=this.checked;save()">'+p+'</label>').join('')}</section>
 <h3 class="chapter">本课参考资料</h3><small>按需选读相关章节，部分课程需要登录或等待开课。</small>${d.refs.map(source).join('')}
 <div class="end"><button class="sub" onclick="notes(day)">${ic('note')} 记录设计思路</button><button class="main" id="finish" onclick="finish()"></button></div>${n<13?'<button class="sub" onclick="go('+(n+1)+')">下一课 · '+days[n+1].short+'</button>':''}`
-$('#finish').textContent=db.done[n]?'已完成 · 撤销标记':'标记本课完成';highlights();if($('#lab'))lab();massTool();if(!n)power01();if(n===2)link01();if(!initial)$('#learn').scrollIntoView({behavior:'instant'})
+$('#finish').textContent=db.done[n]?'已完成 · 撤销标记':'标记本课完成';highlights();if($('#lab'))lab();massTool();if(!n){power01();face01();measure01()}if(n===2)link01();if(!initial)$('#learn').scrollIntoView({behavior:'instant'})
 }
 function finish(){
 db.done[day]=!db.done[day];save()
@@ -50,4 +50,4 @@ selection={day,p:p.dataset.p,str:s.toString().trim()};let a=r.getBoundingClientR
 $('#mark').onmousedown=e=>e.preventDefault()
 $('#mark').onclick=()=>{if(selection&&!db.quotes.some(q=>q.day==day&&q.p==selection.p&&q.str==selection.str))db.quotes.push(selection);save();getSelection().removeAllRanges();$('#mark').hidden=true;highlights();notes()}
 function highlights(){all('[data-p]').forEach(p=>{let s=p.textContent,range=[];db.quotes.filter(q=>q.day==day&&q.p==p.dataset.p).forEach(q=>{let a=s.indexOf(q.str);if(a>=0)range.push([a,a+q.str.length])});let z=0,html='';range.sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(b<=z)return;html+=esc(s.slice(z,a))+'<mark onclick="notes()">'+esc(s.slice(Math.max(z,a),b))+'</mark>';z=b});p.innerHTML=html+esc(s.slice(z))})}
-$('#car01').innerHTML=blueprint(0,70,true);go(/^#day([1-9]|1[0-4])$/.test(location.hash)?Number(location.hash.slice(4))-1:db.day,true);if(location.hash==='#parts'){go(0);jump(5)}else if(/^#day([1-9]|1[0-4])$/.test(location.hash))$('#learn').scrollIntoView()
+$('#car01').innerHTML=blueprint(0,70,true);go(/^#day([1-9]|1[0-4])$/.test(location.hash)?Number(location.hash.slice(4))-1:db.day,true);if(location.hash==='#parts'){go(0);jump(8)}else if(/^#day([1-9]|1[0-4])$/.test(location.hash))$('#learn').scrollIntoView()
