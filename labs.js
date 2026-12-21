@@ -1,9 +1,9 @@
 let timer=0,v=[],parallel=false,phase=0
 const ranges=[
-[['轴距',220,300,260,'mm'],['轮距',150,210,180,'mm'],['胎宽',20,36,26,'mm']],
-[['径向力',5,50,20,'N'],['支承跨度',8,35,15,'mm'],['悬伸',5,30,15,'mm']],
-[['转弯半径',350,1000,600,'mm',10],['轴距',220,300,260,'mm'],['轮距',150,210,180,'mm']],
-[['轮心上跳',0,15,10,'mm',.5],['下支点',40,90,60,'%'],['弹簧刚度',1,10,5,'N/mm',.5]],
+[['轴距',220,300,260,'mm'],['作图点间距',120,210,140,'mm'],['胎宽',20,36,26,'mm']],
+[['径向力',5,50,20,'N'],['支承跨度',8,35,14,'mm'],['悬伸',5,30,14,'mm']],
+[['转弯半径',350,1000,600,'mm',10],['轴距',220,300,260,'mm'],['作图点间距',120,210,140,'mm']],
+[['轮心上跳',0,6,6,'mm',.5],['下支点',40,90,80,'%'],['弹簧刚度',.5,6,1.3,'N/mm',.1]],
 [['主动齿数',18,32,20,'齿'],['从动齿数',44,72,60,'齿'],['电机转速',1000,12000,9000,'rpm',100]],
 [['销实测',3,8,5,'mm',.01],['直径间隙',0,.5,.2,'mm',.01],['孔径偏差',-.4,.4,-.12,'mm',.01]]]
 function lab(){let a=$('#lab');if(day>6){wiring(a);return}a.className='lab';parallel=false;phase=0
@@ -60,12 +60,12 @@ s+=line(J,y,k,Y,c,2,'6 5')+circ(J,y,5,c,c)+wheel(k,y,90,20,53)+wheel(k,Y,90-t,20
 s+=txt(330,31,'内轮 '+fmt(ai)+'°　　外轮 '+fmt(ao)+'°　　角差 '+fmt(ai-ao)+'°')+txt(x,266,'圆心',hot)+dim(x,336,X-x,'R '+A+' mm')
 }
 if(day==3){
-let L=260,Y=254,H=A*4,r=B/100,X=151+Math.sqrt(L*L-H*H),x=151+(X-151)*r,y=Y-H*r,xt=151+L*r,len=Math.hypot(y-55,x-xt),angle=Math.atan2(xt-x,y-55)*180/pi
+let L=260,Y=254,H=A*6.5,r=B/100,X=151+Math.sqrt(L*L-H*H),x=151+(X-151)*r,y=Y-H*r,xt=151+L*r,len=Math.hypot(y-55,x-xt),angle=Math.atan2(xt-x,y-55)*180/pi
 s=rect(64,45,88,246,light,8,metal)+line(125,55,xt,55,ink,9)+line(151,Y-104,X,Y-104-H,ink,10)+line(151,Y,X,Y-H,ink,11)+line(X,Y-H-104,X,Y-H,metal,16)+line(X,Y-H-52,X+51,Y-H-52,metal,15)+rect(X+40,Y-H-133,57,163,ink,12)
 for(let j of [0,104])s+=circ(151,Y-j,7)+circ(X,Y-j-H,7)
 let shock=line(0,0,0,len,metal,9)+line(0,7,0,75,blue,20)
 let p=[];for(let j=0;j<19;j++)p.push((j%2?14:-14)+','+(17+(len-52)*j/18))
-s+=rotate(xt,55,angle,shock+'<polyline points="'+p.join(' ')+'" stroke="'+hot+'" stroke-width="5" fill="none"/>')+circ(xt,55,8,white,hot)+circ(x,y,8,hot)+txt(110,164,'车架')+txt(535,70,'轮跳 '+A+' mm')+txt(535,102,'压缩 '+fmt((199-len)/4,2)+' mm',hot)+txt(330,331,'中位运动比 '+fmt(r,2)+'　·　轮端刚度约 '+fmt(C*r*r,2)+' N/mm')
+s+=rotate(xt,55,angle,shock+'<polyline points="'+p.join(' ')+'" stroke="'+hot+'" stroke-width="5" fill="none"/>')+circ(xt,55,8,white,hot)+circ(x,y,8,hot)+txt(110,164,'车架')+txt(535,70,'轮跳 '+A+' mm')+txt(535,102,'压缩 '+fmt((199-len)/6.5,2)+' mm',hot)+txt(330,331,'中位运动比 '+fmt(r,2)+'　·　轮端刚度约 '+fmt(C*r*r,2)+' N/mm')
 }
 if(day==4){
 function gear(x,n,a,c){let p=[],R=n*1.68;for(let i=0;i<n;i++)for(let [f,h] of [[-.5,-3.4],[-.34,-3.4],[-.16,3],[.16,3],[.34,-3.4]]){let t=2*pi*(i+f)/n;p.push((R+h)*Math.cos(t)+','+(R+h)*Math.sin(t))}
@@ -86,7 +86,7 @@ let svg='',colors=[hot,blue,'#007959']
 function arrow(x,y,X,Y,k){let c=i==k?colors[k]:metal
 return line(x,y,X,Y,c,k==i?5:2)+rotate(X,Y,Math.atan2(Y-y,X-x)*180/pi,'<path d="M0 0L-13 -7V7Z" fill="'+c+'"/>')}
 function part(x,y,t){return rect(x-72,y-29,144,58,ink,8)+txt(x,y+7,t,white)}
-svg=part(100,80,'电池')+part(330,80,'电调 / BEC')+part(560,80,'电机')+part(330,239,'接收机')+part(560,239,'转向舵机')+arrow(172,80,258,80,0)+arrow(402,80,488,80,0)+arrow(306,109,306,210,1)+arrow(354,210,354,109,2)+arrow(402,226,488,226,1)+arrow(402,252,488,252,2)+txt(272,164,'供电',blue,'end')+txt(383,164,'油门信号',colors[2],'start')+txt(330,320,'功能示意 · 端子与线序按实际型号手册核对')
+svg=part(100,80,'电池')+part(330,80,'电调 / BEC')+part(560,80,'两台后电机')+part(330,239,'接收机')+part(560,239,'转向舵机')+arrow(172,80,258,80,0)+arrow(402,80,488,80,0)+arrow(306,109,306,210,1)+arrow(354,210,354,109,2)+arrow(402,226,488,226,1)+arrow(402,252,488,252,2)+txt(272,164,'供电',blue,'end')+txt(383,164,'油门信号',colors[2],'start')+txt(330,320,'功能示意 · 端子与线序按实际型号手册核对')
 a.querySelector('.diagram').innerHTML='<svg viewBox="0 0 660 355" role="img" aria-label="内置 BEC 电调的连接关系">'+svg+'</svg>';a.querySelector('.hint').textContent=groups[i][1]
 a.querySelectorAll('button').forEach((b,j)=>{b.className=j==i?'on':'';b.onclick=()=>choose(j)})}
 choose([0,1,0,2,2,1,2][day-7])}

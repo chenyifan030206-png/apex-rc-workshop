@@ -1,0 +1,2 @@
+/* RC-01 mm. 靠缺角一排贯穿，另一排4深，均为竖孔。 */
+$fn=96; difference(){ cube([92,36,6]); for(i=[0:4]) {translate([10+18*i,8,-1]) cylinder(h=9,d=3+i*0.1); translate([10+18*i,24,2]) cylinder(h=5,d=9.9+i*0.1);} translate([0,0,-1]) cylinder(h=9,d=6); }

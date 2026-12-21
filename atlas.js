@@ -48,7 +48,7 @@ s+=circ(X+189,164,34,l,b)+circ(X+189,164,18,w,b)+arrow(X+189,50,X+189,115,c)+not
 s+=line(81,123,81,207,c,5)}
 return '<svg viewBox="0 0 660 '+h+'" role="img" aria-label="'+['驱动、转向与支承关系','胎角扫过底板边缘','侧视车高与地面','底板截面比较','轮轴及轴承轴向剖面','转向梯形俯视图','车轮定位三个角度','传动两级减速','打印路径比较','装配次序'][n]+'">'+s+'</svg>'}
 function renderGuide(n,d){
-let chapters=coursePart[n]()
+let chapters=lesson01[n]()
 let links=chapters.map(([t],j)=>'<button onclick="jump('+j+')"><span>'+pad(j+1)+'</span>'+t+'</button>').join('')
 let p=(str,id)=>'<p data-p="'+id+'">'+str+'</p>'
 return '<div class="studyMap"><b>本课路线</b><div>'+links+'</div></div><div class="text">'+chapters.map(([title,...pieces],j)=>'<section class="unit" id="u'+j+'"><h3><span>'+pad(j+1)+'</span>'+title+'</h3>'+pieces.map((t,k)=>typeof t==='object'?t.idx.map(i=>{let [title,...arr]=d.sections[i];return '<h4>'+title+'</h4>'+arr.map((t,k)=>p(t,i+'-'+k)).join('')}).join(''):t.startsWith('<')?t:p(t,'g'+j+'-'+k)).join('')+'</section>').join('')+'</div>'
@@ -68,9 +68,9 @@ download(out+'0\nENDSEC\n0\nEOF\n','APEX-L'+L+'-T'+T+'-D64.dxf')
 }
 function massTool(){
 if(!$('#balance'))return
-db.scale??={L:260,rows:[['其余整车',900,130],['电池',300,130]]}
+db.scale??=mass01()
 let q=db.scale
-$('#balance').innerHTML='<div class="masshead"><strong>两台秤读数实验</strong><button class="sub" onclick="massExport()">导出 CSV</button></div><label>轴距（mm） <input type="number" min="1" step="any" value="'+q.L+'" oninput="db.scale.L=this.value;massCalc()"></label><div id="weigh"></div><div class="massrow"><b>部件名称</b><b>质量 / g</b><b>距前轴 / mm</b><b></b></div>'+q.rows.map((r,i)=>'<div class="massrow">'+r.map((x,k)=>'<input aria-label="第'+(i+1)+'行'+['部件','质量','距前轴'][k]+'" '+(k?'type="number" step="any"':'maxlength="32"')+' value="'+esc(x).replaceAll('"','&quot;')+'" oninput="db.scale.rows['+i+']['+k+']=this.value;massCalc()">').join('')+'<button onclick="db.scale.rows.splice('+i+',1);massTool()" aria-label="删除第'+(i+1)+'行">×</button></div>').join('')+'<div class="kit"><button class="sub" onclick="db.scale.rows.push([\'新部件\',0,0]);massTool()">添加零件</button><button class="sub" onclick="if(confirm(\'用示例替换当前配重表？\')){delete db.scale;massTool()}">恢复示例</button></div><small>本表独立保存。改变上方轮位图的轴距后，请同步修改这里的轴距及各部件位置。所有位置均从前轴向后量。</small>'
+$('#balance').innerHTML='<div class="masshead"><strong>两台秤读数实验</strong><button class="sub" onclick="massExport()">导出 CSV</button></div><label>轴距（mm） <input type="number" min="1" step="any" value="'+q.L+'" oninput="db.scale.L=this.value;massCalc()"></label><div id="weigh"></div><div class="massrow"><b>部件名称</b><b>质量 / g</b><b>距前轴 / mm</b><b></b></div>'+q.rows.map((r,i)=>'<div class="massrow">'+r.map((x,k)=>'<input aria-label="第'+(i+1)+'行'+['部件','质量','距前轴'][k]+'" '+(k?'type="number" step="any"':'maxlength="32"')+' value="'+esc(x).replaceAll('"','&quot;')+'" oninput="db.scale.rows['+i+']['+k+']=this.value;massCalc()">').join('')+'<button onclick="db.scale.rows.splice('+i+',1);massTool()" aria-label="删除第'+(i+1)+'行">×</button></div>').join('')+'<div class="kit"><button class="sub" onclick="db.scale.rows.push([\'新部件\',0,0]);massTool()">添加零件</button><button class="sub" onclick="if(confirm(\'用示例替换当前配重表？\')){delete db.scale;massTool()}">恢复示例</button></div><small>本表独立保存。上方占位实验不改配重表，变更布置时请同步修改这里的数据。所有位置均从前轴向后量。</small>'
 massCalc()
 }
 function massCalc(){
