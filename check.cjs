@@ -2,7 +2,7 @@ const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/s
 const read=f=>fs.readFileSync(f,'utf8'),nodes={},dls={}
 const sandbox={document:{querySelector:s=>nodes[s]??={},addEventListener(){}},assert,nodes,console,download:(s,n)=>dls[n]=s,save(){}}
 vm.createContext(sandbox)
-for (const [,file] of read('index.html').matchAll(/<script src="([\w.-]+\.js)/g)){
+for (const [,file] of read('classic.html').matchAll(/<script src="([\w.-]+\.js)/g)){
  const js=read(file)
  vm.runInContext(file==='app.js'?js.split('modal.onclick=')[0]:js,sandbox,{filename:file})
 }

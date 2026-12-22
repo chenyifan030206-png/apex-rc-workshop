@@ -1,0 +1,1 @@
+$fn=96; difference(){ cube([100,38,6]); for(i=[0:4]) {translate([10+20*i,8,-1]) cylinder(h=9,d=3+i*0.1); translate([10+20*i,26,2]) cylinder(h=5,d=10.9+i*0.1);} translate([0,0,-1]) cylinder(h=9,d=6); }
